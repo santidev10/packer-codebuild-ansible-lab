@@ -1,0 +1,12 @@
+<powershell>
+# EC2 user data: runs at first boot of the temp instance so Packer/Ansible can connect over WinRM HTTPS.
+winrm quickconfig -q
+winrm set winrm/config/winrs '@{MaxMemoryPerShellMB="1024"}'
+winrm set winrm/config '@{MaxTimeoutms="1800000"}'
+winrm set winrm/config/service/auth '@{Basic="true"}'
+$cert = New-SelfSignedCertificate -DnsName "packer" -CertStoreLocation Cert:\LocalMachine\My
+winrm create winrm/config/Listener?Address=*+Transport=HTTPS "@{Hostname=`"packer`";CertificateThumbprint=`"$($cert.Thumbprint)`"}"
+netsh advfirewall firewall add rule name="WinRM-HTTPS" dir=in action=allow protocol=TCP localport=5986
+Set-Service -Name winrm -StartupType Automatic
+Restart-Service winrm
+</powershell>

@@ -1,0 +1,22 @@
+version: 0.2
+
+env:
+  variables:
+    PACKER_VERSION: "1.11.2"
+
+phases:
+  install:
+    commands:
+      - curl -sSL -o /tmp/packer.zip https://releases.hashicorp.com/packer/${PACKER_VERSION}/packer_${PACKER_VERSION}_linux_amd64.zip
+      - unzip -o /tmp/packer.zip -d /usr/local/bin
+      - packer version
+      # Ansible runs in this container and talks WinRM to the temp Windows instance
+      - pip3 install --quiet ansible pywinrm
+      - ansible --version
+  build:
+    commands:
+      - cd packer
+      - packer init .
+      - packer validate .
+      # -on-error=cleanup terminates the temp instance even if provisioning fails
+      - packer build -color=false -timestamp-ui -on-error=cleanup .

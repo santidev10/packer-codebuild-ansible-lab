@@ -1,0 +1,46 @@
+---
+# Runs from CodeBuild against the temporary Windows instance over WinRM.
+- name: Install app from an offline drop in S3
+  hosts: all
+  vars:
+    drop_bucket: ""
+    drop_key: "drops/site-1.0.zip"
+    web_root: C:\inetpub\wwwroot
+
+  tasks:
+    - name: Install IIS
+      ansible.windows.win_feature:
+        name: Web-Server
+        include_management_tools: true
+        state: present
+
+    # Uses the instance profile credentials (no keys stored anywhere).
+    # AWS Tools for PowerShell ship on Amazon's Windows AMIs.
+    - name: Download the offline drop from S3
+      ansible.windows.win_shell: |
+        Read-S3Object -BucketName "{{ drop_bucket }}" -Key "{{ drop_key }}" -File "C:\Windows\Temp\drop.zip" -Region "us-east-1"
+      changed_when: true
+
+    - name: Extract drop into the IIS web root
+      ansible.windows.win_shell: |
+        Remove-Item "{{ web_root }}\iisstart.htm" -ErrorAction SilentlyContinue
+        Expand-Archive -Path "C:\Windows\Temp\drop.zip" -DestinationPath "{{ web_root }}" -Force
+      changed_when: true
+
+    - name: Remove the downloaded zip
+      ansible.windows.win_file:
+        path: C:\Windows\Temp\drop.zip
+        state: absent
+
+    - name: Make sure IIS starts at boot
+      ansible.windows.win_service:
+        name: W3SVC
+        start_mode: auto
+        state: started
+
+    - name: Verify the site responds
+      ansible.windows.win_uri:
+        url: http://localhost/
+        return_content: true
+      register: site
+      failed_when: "'Packer Lab' not in site.content"
