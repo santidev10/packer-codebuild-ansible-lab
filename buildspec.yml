@@ -3,6 +3,7 @@ version: 0.2
 env:
   variables:
     PACKER_VERSION: "1.11.2"
+    ON_ERROR: "cleanup"
 
 phases:
   install:
@@ -19,4 +20,4 @@ phases:
       - packer init .
       - packer validate .
       # -on-error=cleanup terminates the temp instance even if provisioning fails
-      - packer build -color=false -timestamp-ui -on-error=cleanup .
+      - packer build -color=false -timestamp-ui -on-error=${ON_ERROR} .

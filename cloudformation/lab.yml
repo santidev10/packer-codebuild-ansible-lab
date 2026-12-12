@@ -102,6 +102,7 @@ Resources:
                   - ec2:RunInstances
                   - ec2:StopInstances
                   - ec2:TerminateInstances
+                  - ec2:DescribeInstanceTypeOfferings
                 Resource: '*'
               - Effect: Allow
                 Action: [iam:PassRole, iam:GetInstanceProfile]

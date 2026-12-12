@@ -4,6 +4,7 @@ packer {
       version = ">= 1.3.0"
       source  = "github.com/hashicorp/amazon"
     }
+    # The `ansible` provisioner lives in its own plugin
     ansible = {
       version = ">= 1.1.0"
       source  = "github.com/hashicorp/ansible"
@@ -28,6 +29,10 @@ variable "drop_bucket" {
   type        = string
   description = "S3 bucket holding the offline drop zip"
 }
+variable "subnet_id" {
+  type        = string
+  description = "Public subnet in the lab VPC (from the CloudFormation stack)"
+}
 variable "drop_key" {
   type    = string
   default = "drops/site-1.0.zip"
@@ -42,6 +47,7 @@ source "amazon-ebs" "lab" {
   region                      = var.region
   instance_type               = var.instance_type
   iam_instance_profile        = var.instance_profile
+  subnet_id                   = var.subnet_id
   associate_public_ip_address = true # CodeBuild (outside your VPC) reaches WinRM over the public IP
   ami_name                    = "packer-lab-iis-${local.timestamp}"
 
