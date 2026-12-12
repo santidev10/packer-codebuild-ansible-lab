@@ -1,6 +1,6 @@
 # Packer + CodeBuild + Ansible lab (Windows Server 2022)
 
-A small version of Frontline's flow: **start-build → CodeBuild → Packer → temp Windows EC2 → Ansible over WinRM (installs an offline drop from S3 into IIS) → AMI**.
+A small version of FL's flow: **start-build → CodeBuild → Packer → temp Windows EC2 → Ansible over WinRM (installs an offline drop from S3 into IIS) → AMI**.
 
 | Lab piece | Frontline equivalent |
 |---|---|
